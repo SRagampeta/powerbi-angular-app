@@ -1,0 +1,71 @@
+﻿<div class="dashboard-container">
+  <header class="dashboard-header">
+    <h1>Power BI Reports Dashboard</h1>
+    <div class="header-actions">
+      <button 
+        (click)="generateDirectPDF()" 
+        class="btn btn-primary">
+        📊 Generate PDF
+      </button>
+    </div>
+  </header>
+
+  <div class="dashboard-content">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h3>Available Reports</h3>
+      </div>
+      
+      <nav class="report-nav">
+        <div 
+          *ngFor="let report of reports" 
+          class="report-item"
+          [class.active]="report.isActive"
+          (click)="selectReport(report)">
+          <div class="report-info">
+            <h4>{{ report.name }}</h4>
+            <p>{{ report.description }}</p>
+          </div>
+          <div class="report-status" *ngIf="report.isActive">
+            <span class="status-indicator">●</span>
+          </div>
+        </div>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div *ngIf="!activeReport" class="welcome-message">
+        <div class="welcome-icon">📊</div>
+        <h2>Power BI Reports Dashboard</h2>
+        <p>Select a report from the sidebar to get started</p>
+      </div>
+
+      <div *ngIf="activeReport" class="report-viewer">
+        <div class="report-header">
+          <div class="report-title">
+            <h2>{{ activeReport.name }}</h2>
+            <p>{{ activeReport.description }}</p>
+          </div>
+          <div class="report-controls">
+            <button 
+              (click)="downloadPDF(activeReport)" 
+              class="btn btn-success">
+              📄 PDF
+            </button>
+            <button 
+              (click)="downloadExcel(activeReport)" 
+              class="btn btn-success">
+              � Excel
+            </button>
+          </div>
+        </div>
+        
+        <div class="report-content">
+          <app-powerbi-report 
+            [reportConfig]="getReportConfig(activeReport)">
+          </app-powerbi-report>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

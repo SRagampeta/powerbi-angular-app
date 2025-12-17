@@ -1,0 +1,69 @@
+<div class="trip-input-container">
+  <div class="trip-input-card">
+    <!-- Header -->
+    <div class="header">
+      <h2>Enter Trip ID</h2>
+      <p>Please provide the Trip ID to view the Auburn Loaded Tally Report</p>
+    </div>
+
+    <!-- Trip Input Form -->
+    <form (ngSubmit)="onSubmit()" class="trip-form">
+      <div class="form-group">
+        <label for="tripId" class="form-label">Trip ID *</label>
+        <input
+          type="text"
+          id="tripId"
+          name="tripId"
+          [(ngModel)]="tripId"
+          class="form-control"
+          placeholder="Enter Trip ID (e.g., T001, 12345, TRIP-001)"
+          [disabled]="isLoading"
+          required
+        />
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="error-message">
+        <span class="error-icon">⚠️</span>
+        {{ errorMessage }}
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="button-group">
+        <button
+          type="button"
+          (click)="goBack()"
+          class="btn btn-secondary"
+          [disabled]="isLoading">
+          ← Back to Dashboard
+        </button>
+        
+        <button
+          type="button"
+          (click)="clearInput()"
+          class="btn btn-outline"
+          [disabled]="isLoading">
+          Clear
+        </button>
+        
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="isLoading || !tripId.trim()">
+          <span *ngIf="isLoading" class="loading-spinner"></span>
+          {{ isLoading ? 'Loading...' : 'View Report' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Help Section -->
+    <div class="help-section">
+      <h4>Need Help?</h4>
+      <ul>
+        <li>Trip ID format varies by your system (e.g., T001, 12345, TRIP-001)</li>
+        <li>Contact your supervisor if you're unsure about the Trip ID</li>
+        <li>Trip ID is case-sensitive</li>
+      </ul>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,102 @@
+<div class="powerbi-report-container">
+  <!-- Trip Info Header - Only show for standalone trip-based reports -->
+  <div *ngIf="(tripId && tripId.length > 0) || (originalTripId && originalTripId.length > 0)" class="trip-info-header">
+    <div class="trip-info">
+      <h3>Auburn Loaded Tally Report</h3>
+      <p><strong>Trip ID:</strong> {{ tripId || originalTripId }}</p>
+      <p><small>Debug - Loading: {{ isLoading }}, Loaded: {{ reportLoaded }}, Current Trip: {{ tripId }}, Original Trip: {{ originalTripId }}</small></p>
+    </div>
+    <div class="navigation-buttons">
+      <button *ngIf="!isNewWindow()" (click)="goBack()" class="btn btn-secondary" title="Back to Dashboard">
+        ← Dashboard
+      </button>
+      <button *ngIf="isNewWindow()" (click)="closeWindow()" class="btn btn-secondary" title="Close Window">
+        ✕ Close
+      </button>
+      <button (click)="goToTripInput()" class="btn btn-outline" title="Change Trip ID">
+        Change Trip
+      </button>
+    </div>
+  </div>
+
+  <!-- Direct Report Header - Show for new window reports -->
+  <div *ngIf="reportConfig && !tripId && !originalTripId" class="report-info-header">
+    <div class="report-info">
+      <h3>{{ getReportTitle() }}</h3>
+      <p>Power BI Report - New Window View</p>
+    </div>
+    <div class="navigation-buttons">
+      <button (click)="closeWindow()" class="btn btn-secondary" title="Close Window">
+        ✕ Close Window
+      </button>
+      <button (click)="openInMainApp()" class="btn btn-outline" title="Open in Main Application">
+        🏠 Main App
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading indicator -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+    <p *ngIf="tripId">Loading Power BI Report for Trip: {{ tripId }}...</p>
+    <p *ngIf="!tripId && reportConfig">Loading {{ getReportTitle() }}...</p>
+    <p *ngIf="!tripId && !reportConfig">Loading Power BI Report...</p>
+    
+    <!-- Debug info for new windows -->
+    <div *ngIf="isNewWindow()" class="debug-info">
+      <small>🔍 Debug: New Window Mode | ReportConfig: {{ !!reportConfig }} | Trip: {{ tripId || 'None' }}</small>
+    </div>
+  </div>
+
+  <!-- Error message -->
+  <div *ngIf="errorMessage" class="error-container">
+    <div class="error-icon">⚠️</div>
+    <h3>Report Loading Error</h3>
+    <p>{{ errorMessage }}</p>
+    <div class="error-actions">
+      <button (click)="loadReportWithTripId()" class="btn btn-primary" *ngIf="tripId">Retry</button>
+      <button (click)="goToTripInput()" class="btn btn-secondary">Change Trip ID</button>
+      <button (click)="goBack()" class="btn btn-outline">Back to Dashboard</button>
+    </div>
+  </div>
+
+  <!-- Report controls -->
+  <div *ngIf="!isLoading && !errorMessage && reportLoaded" class="report-controls">
+    <div class="control-group">
+      <button (click)="refreshReport()" class="btn btn-secondary" title="Refresh Report">
+        🔄 Refresh
+      </button>
+      <button (click)="generateDirectPDF()" class="btn btn-success" title="Generate PDF from App Data">
+        📄 Generate PDF
+      </button>
+      <button *ngIf="!isNewWindow()" (click)="goBack()" class="btn btn-primary" title="Back to Dashboard">
+        🏠 Dashboard
+      </button>
+      <button *ngIf="isNewWindow()" (click)="closeWindow()" class="btn btn-primary" title="Close Window">
+        ✕ Close
+      </button>
+    </div>
+  </div>
+
+  <!-- No Report Config Fallback -->
+  <div *ngIf="!isLoading && !errorMessage && !reportConfig && !tripId" class="no-report-container">
+    <div class="no-report-message">
+      <div class="no-report-icon">📊</div>
+      <h3>No Report Configuration</h3>
+      <p>Unable to load the requested Power BI report.</p>
+      <div class="no-report-actions">
+        <button *ngIf="!isNewWindow()" (click)="goBack()" class="btn btn-primary">
+          🏠 Back to Dashboard
+        </button>
+        <button *ngIf="isNewWindow()" (click)="closeWindow()" class="btn btn-primary">
+          ✕ Close Window
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Power BI Report Container -->
+  <div #reportContainer class="report-embed-container" [class.hidden]="isLoading || errorMessage">
+    <!-- Power BI report will be embedded here -->
+  </div>
+</div>
